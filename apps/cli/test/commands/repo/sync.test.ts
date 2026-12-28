@@ -103,13 +103,7 @@ for (const scene of allScenes) {
       expectBranches(scene.repo, 'a, b, main');
 
       fakeGitSquashAndMerge(scene.repo, 'a', 'squash');
-      scene.repo.runCliCommand([
-        `repo`,
-        `sync`,
-        `-f`,
-        `--no-pull`,
-        `--restack`,
-      ]);
+      scene.repo.runCliCommand([`repo`, `sync`, `-f`, `--no-pull`]);
 
       expectBranches(scene.repo, 'b, main');
       expectCommits(scene.repo, 'squash, 1');
