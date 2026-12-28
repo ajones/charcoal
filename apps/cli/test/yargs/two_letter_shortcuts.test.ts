@@ -11,5 +11,27 @@ for (const scene of [new BasicScene()]) {
       scene.repo.runCliCommand([`branch`, `create`, `b`, `-m`, `b`]);
       expect(() => scene.repo.runCliCommand(['bd'])).to.not.throw(Error);
     });
+
+    for (const [alias, command] of [
+      ['ch', 'children'],
+      ['cr', 'create'],
+      ['df', 'diff'],
+      ['dl', 'delete'],
+      ['fo', 'fold'],
+      ['mv', 'move'],
+      ['po', 'pop'],
+      ['rn', 'rename'],
+      ['rs', 'restack'],
+      ['sp', 'split'],
+      ['sq', 'squash'],
+      ['sy', 'sync'],
+      ['tk', 'trunk'],
+      ['tr', 'track'],
+    ]) {
+      it(`Runs '${command}' for '${alias}'`, () => {
+        const help = scene.repo.runCliCommandAndGetOutput([alias, '--help']);
+        expect(help).to.match(new RegExp(`^\\S+ ${command}\\b`));
+      });
+    }
   });
 }

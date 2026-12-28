@@ -1,6 +1,7 @@
 import chalk from 'chalk';
 import { TContext } from '../lib/context';
 import { NoGraphiteContinue, RebaseConflictError } from '../lib/errors';
+import { stashPop } from '../lib/git/stash';
 import { clearContinuation, persistContinuation } from './persist_continuation';
 import { printConflictStatus } from './print_conflict_status';
 import { restackBranches } from './restack';
@@ -55,5 +56,13 @@ export async function continueAction(
   if (branchesToRestack) {
     restackBranches(branchesToRestack, context);
   }
+  const autostashes = context.continueConfig.data.autostashes ?? [];
   clearContinuation(context);
+
+  // Restore the newest stash first.
+  for (const sha of [...autostashes].reverse()) {
+    if (stashPop(sha)) {
+      context.splog.info('Restored stashed changes.');
+    }
+  }
 }

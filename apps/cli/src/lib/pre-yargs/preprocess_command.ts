@@ -1,16 +1,34 @@
 import { handleDeprecatedCommandNames } from './deprecated_commands';
 import { passthrough } from './passthrough';
 
+// Two-letter names that are commands or aliases, not a noun and a verb.
+const TWO_LETTER_COMMANDS = [
+  'ch',
+  'co',
+  'cr',
+  'df',
+  'dl',
+  'ds',
+  'fo',
+  'mv',
+  'po',
+  'rn',
+  'rs',
+  'sp',
+  'sq',
+  'sy',
+  'tk',
+  'tr',
+  'us',
+];
+
 function branchShortcutPrefix(firstChar: string): string {
   // `gt b` is bottom, but two-letter shortcuts like `bd` still mean branch down.
   return firstChar === 'b' ? 'branch' : firstChar;
 }
 
 function splitShortcuts(command: string): string[] {
-  if (
-    command.length === 2 &&
-    !['ds', 'us', 'co'].includes(command) // block list two letter noun aliases
-  ) {
+  if (command.length === 2 && !TWO_LETTER_COMMANDS.includes(command)) {
     return [branchShortcutPrefix(command[0]), command[1]];
   }
 
