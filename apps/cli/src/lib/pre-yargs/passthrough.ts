@@ -19,7 +19,6 @@ const GIT_COMMAND_ALLOWLIST = [
   'fsck',
   'grep',
   'merge',
-  'mv',
   'notes',
   'pull',
   'push',
