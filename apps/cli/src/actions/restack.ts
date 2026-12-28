@@ -14,10 +14,21 @@ export function restackBranches(
   if (stashed) {
     context.splog.info('Stashed uncommitted changes.');
   }
+  let hitConflict = false;
   try {
     restackBranchesInner(branchNames, context);
+  } catch (e) {
+    hitConflict = e instanceof RebaseConflictError;
+    throw e;
   } finally {
-    if (stashed) {
+    if (stashed && hitConflict) {
+      // Git cannot pop a stash while the index has unmerged files.
+      context.splog.warn(
+        `Your uncommitted changes are in the stash (gt-autostash). Run ${chalk.cyan(
+          `git stash pop`
+        )} after the restack is complete.`
+      );
+    } else if (stashed) {
       stashPop();
       context.splog.info('Restored stashed changes.');
     }

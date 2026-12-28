@@ -33,6 +33,34 @@ for (const scene of allScenes) {
       expectCommits(scene.repo, 'b, a, 1');
     });
 
+    it('Keeps uncommitted changes in the stash when a restack conflicts', () => {
+      scene.repo.createChange('a');
+      scene.repo.runCliCommand([`branch`, `create`, `a`, `-m`, `a`]);
+
+      scene.repo.createChange('b');
+      scene.repo.runCliCommand([`branch`, `create`, `b`, `-m`, `b`]);
+
+      scene.repo.checkoutBranch('a');
+      scene.repo.createChangeAndAmend('1');
+      scene.repo.createChange('dirty', 'dirty', true);
+
+      expect(() => scene.repo.runCliCommand(['stack', 'restack'])).to.throw(
+        /git stash pop/
+      );
+      expect(scene.repo.runGitCommandAndGetOutput(['stash', 'list'])).to.match(
+        /gt-autostash/
+      );
+
+      scene.repo.resolveMergeConflicts();
+      scene.repo.markMergeConflictsAsResolved();
+      scene.repo.runCliCommand(['continue']);
+      scene.repo.runGitCommand(['stash', 'pop']);
+
+      expect(
+        scene.repo.runGitCommandAndGetOutput(['status', '--short'])
+      ).to.match(/dirty_test\.txt/);
+    });
+
     it('Can continue a stack restack with single merge conflict', () => {
       scene.repo.createChange('a');
       scene.repo.runCliCommand([`branch`, `create`, `a`, `-m`, `a`]);
