@@ -33,7 +33,53 @@ for (const scene of allScenes) {
       expectCommits(scene.repo, 'b, a, 1');
     });
 
-    it('Keeps uncommitted changes in the stash when a restack conflicts', () => {
+    it('Restores uncommitted changes after the last conflict is resolved', () => {
+      scene.repo.createChange('a');
+      scene.repo.runCliCommand([`branch`, `create`, `a`, `-m`, `a`]);
+
+      scene.repo.createChange('b');
+      scene.repo.runCliCommand([`branch`, `create`, `b`, `-m`, `b`]);
+
+      scene.repo.createChange('c');
+      scene.repo.runCliCommand([`branch`, `create`, `c`, `-m`, `c`]);
+
+      scene.repo.checkoutBranch('b');
+      scene.repo.createChangeAndAmend('b1');
+      scene.repo.checkoutBranch('a');
+      scene.repo.createChangeAndAmend('a1');
+      scene.repo.createChange('dirty', 'dirty', true);
+
+      expect(() => scene.repo.runCliCommand(['stack', 'restack'])).to.throw();
+      expect(scene.repo.rebaseInProgress()).to.be.true;
+
+      // A stash that the user makes in the meantime must stay untouched.
+      scene.repo.resolveMergeConflicts();
+      scene.repo.markMergeConflictsAsResolved();
+      scene.repo.runGitCommand([
+        'stash',
+        'store',
+        '-m',
+        'user-stash',
+        scene.repo.runGitCommandAndGetOutput(['stash', 'create']),
+      ]);
+
+      expect(() => scene.repo.runCliCommand(['continue'])).to.throw();
+      expect(scene.repo.rebaseInProgress()).to.be.true;
+
+      scene.repo.resolveMergeConflicts();
+      scene.repo.markMergeConflictsAsResolved();
+      scene.repo.runCliCommand(['continue']);
+
+      expect(scene.repo.currentBranchName()).to.equal('a');
+      expect(
+        scene.repo.runGitCommandAndGetOutput(['status', '--short'])
+      ).to.equal('?? dirty_test.txt');
+      expect(
+        scene.repo.runGitCommandAndGetOutput(['stash', 'list', '--format=%gs'])
+      ).to.equal('user-stash');
+    });
+
+    it('Points to the stash after an aborted restack', () => {
       scene.repo.createChange('a');
       scene.repo.runCliCommand([`branch`, `create`, `a`, `-m`, `a`]);
 
@@ -44,21 +90,17 @@ for (const scene of allScenes) {
       scene.repo.createChangeAndAmend('1');
       scene.repo.createChange('dirty', 'dirty', true);
 
-      expect(() => scene.repo.runCliCommand(['stack', 'restack'])).to.throw(
-        /git stash pop/
-      );
-      expect(scene.repo.runGitCommandAndGetOutput(['stash', 'list'])).to.match(
-        /gt-autostash/
-      );
+      expect(() => scene.repo.runCliCommand(['stack', 'restack'])).to.throw();
+      scene.repo.runGitCommand(['rebase', '--abort']);
 
-      scene.repo.resolveMergeConflicts();
-      scene.repo.markMergeConflictsAsResolved();
-      scene.repo.runCliCommand(['continue']);
-      scene.repo.runGitCommand(['stash', 'pop']);
-
-      expect(
-        scene.repo.runGitCommandAndGetOutput(['status', '--short'])
-      ).to.match(/dirty_test\.txt/);
+      const stashMessage = /git stash pop 'stash@\{0\}'/;
+      expect(scene.repo.runCliCommandAndGetOutput(['ls'])).to.match(
+        stashMessage
+      );
+      // The message shows only once.
+      expect(scene.repo.runCliCommandAndGetOutput(['ls'])).to.not.match(
+        stashMessage
+      );
     });
 
     it('Can continue a stack restack with single merge conflict', () => {

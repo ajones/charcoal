@@ -13,12 +13,15 @@ import { spiffy } from './spiffy';
  * We also store the Graphite current branch, so that we can switch back to it.
  * We need to keep track of the new parentBranchRevision for the branch that
  * hit a merge conflict, as we cannot pull this information from Git.
+ * We also store the SHAs of any stashes of uncommitted changes, so that we can
+ * restore them at the end.
  */
 const ContinueSchema = t.shape({
   branchesToSync: t.array(t.string),
   branchesToRestack: t.array(t.string),
   currentBranchOverride: t.optional(t.string),
   rebasedBranchBase: t.optional(t.string),
+  autostashes: t.optional(t.array(t.string)),
 });
 
 export const continueConfigFactory = spiffy({

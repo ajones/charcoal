@@ -22,14 +22,18 @@ export function restackBranches(
     throw e;
   } finally {
     if (stashed && hitConflict) {
-      // Git cannot pop a stash while the index has unmerged files.
-      context.splog.warn(
-        `Your uncommitted changes are in the stash (gt-autostash). Run ${chalk.cyan(
-          `git stash pop`
-        )} after the restack is complete.`
+      // Git cannot pop a stash while the index has unmerged files, so
+      // `gt continue` restores it when the restack is complete.
+      context.continueConfig.update((data) => {
+        data.autostashes = [...(data.autostashes ?? []), stashed];
+      });
+      context.splog.info(
+        `Your uncommitted changes are stashed. ${chalk.cyan(
+          `gt continue`
+        )} will restore them when the restack is complete.`
       );
     } else if (stashed) {
-      stashPop();
+      stashPop(stashed);
       context.splog.info('Restored stashed changes.');
     }
   }

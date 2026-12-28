@@ -1,5 +1,6 @@
 import { composeEngine, TEngine } from './engine/engine';
 import { TGit } from './git/git';
+import { findStash } from './git/stash';
 import { rebaseInProgress } from './git/rebase_in_progress';
 import {
   continueConfigFactory,
@@ -85,7 +86,18 @@ export function initContext(
 ): TContext {
   const repoConfig = repoConfigFactory.load();
   if (!rebaseInProgress()) {
-    continueConfigFactory.load().delete();
+    const staleContinueConfig = continueConfigFactory.load();
+    // The user ended the rebase without `gt continue` (e.g. they aborted it).
+    // The current branch may be different now, so don't pop automatically.
+    (staleContinueConfig.data.autostashes ?? []).forEach((sha) => {
+      const stash = findStash(sha);
+      if (stash) {
+        contextLite.splog.warn(
+          `Your uncommitted changes from the interrupted restack are still stashed. To restore them, run: git stash pop '${stash}'`
+        );
+      }
+    });
+    staleContinueConfig.delete();
   }
   const continueConfig = continueConfigFactory.load();
   const engine = composeEngine({

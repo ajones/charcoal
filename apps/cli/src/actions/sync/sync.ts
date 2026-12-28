@@ -54,7 +54,7 @@ function restackAllBestEffort(context: TContext): void {
     restackAllBestEffortInner(context);
   } finally {
     if (stashed) {
-      stashPop();
+      stashPop(stashed);
       context.splog.info('Restored stashed changes.');
     }
   }
