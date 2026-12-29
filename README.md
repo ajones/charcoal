@@ -61,7 +61,7 @@ Run `gt <command> --help` for the full flags of a command. Aliases are in parent
 | `gt create [name]` (`cr`) | Create a branch on top of the current branch and commit staged changes. With `-m` and no name, the name comes from the message. Flags: `-a` stage all, `-p` pick hunks, `-i` insert between the current branch and its children. |
 | `gt modify` (`m`) | Amend the last commit and restack upstack branches. Flags: `-a`, `-p`, `-m`, `--edit`, `-n`. |
 | `gt squash` (`sq`) | Squash all commits in the current branch and restack upstack. |
-| `gt split` (`sp`) | Split the current branch into more branches, by commit (`-c`) or by hunk. With no flag, it asks when there is a choice. |
+| `gt split` (`sp`) | Split the current branch into more branches, by commit (`-c`) or by hunk (`--hunk`). With no flag, it asks when there is a choice. |
 | `gt fold` (`fo`) | Fold the current branch into its parent and restack. `-k` keeps the current branch name. |
 | `gt move [branch]` (`mv`) | Move the current branch (or `--source`) onto a new parent and restack it and its descendants. |
 | `gt rename [name]` (`rn`) | Rename a branch and update its metadata. |

@@ -58,12 +58,6 @@ Scan for and auto-fix common metadata corruption (orphaned refs, mismatched pare
 
 ---
 
-## Known Bugs
-
-- `gt split --by-hunk` (and `--hunk`, `-h`) prints the help text. The `-h` alias of `--by-hunk` collides with the global `-h` alias of `--help`. `gt split` with no flag still offers a split by hunk.
-
----
-
 ## Graphite Branding / References to Clean Up
 
 These are not functional gaps but should be cleaned up for Charcoal's identity:
