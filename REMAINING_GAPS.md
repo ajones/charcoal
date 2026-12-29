@@ -16,18 +16,18 @@ These features are tightly coupled to GitHub and need to be either removed or re
 | `gt repo owner` | Stores GitHub owner for Graphite's hosted service |
 | `gt repo pr-templates` | Reads GitHub PR templates |
 | `gt user submit-body` | Configures GitHub PR body defaults |
-| `src/actions/create_pr_body_footer.ts` | Injects Graphite branding into PR body |
-| `src/background_tasks/fetch_pr_info.ts` | Background fetch of PR state from GitHub API |
+| `src/actions/create_pr_body_footer.ts` | Adds a PR dependency tree and an upstream Charcoal link to the PR body |
+| `src/background_tasks/fetch_pr_info.ts` | Dead code: nothing calls it since the background fetch was removed from the runner |
 | `src/actions/sync_pr_info.ts` | Syncs PR open/closed/merged state from GitHub — used by `sync` and `clean_branches` to decide what to delete |
-| `src/lib/api/pr_info.ts` | GitHub API client |
+| `src/lib/api/pr_info.ts` | Reads PR info through the `gh` CLI |
 
 ### Rethink / replace
 | Command / File | Issue | Direction |
 |---|---|---|
-| `gt submit` (all variants) | Creates/updates GitHub PRs via API | Replace with `git push` to the configured remote and print the push URL. Drop PR creation entirely. |
+| `gt submit` (all variants) | Creates/updates GitHub PRs via the `gh` CLI | Replace with `git push` to the configured remote and print the push URL. Drop PR creation entirely. |
 | `gt branch info` | Shows PR status from GitHub | Strip PR fields; show only local branch metadata (parent, commits, diff stat) |
 | `src/actions/sync/clean_branches.ts` | Uses PR open/closed state from GitHub to decide which branches to delete | Fall back to `git merge-base` / `isMergedIntoTrunk` — already available on the engine — instead of PR state |
-| `gt repo disable_github` | Toggle for GitHub integration | Can be removed once GitHub integration is fully stripped |
+| `gt repo github` | Toggle for GitHub integration (off by default) | Can be removed once GitHub integration is fully stripped |
 
 ---
 
@@ -63,7 +63,6 @@ Scan for and auto-fix common metadata corruption (orphaned refs, mismatched pare
 These are not functional gaps but should be cleaned up for Charcoal's identity:
 
 - `src/actions/sync/get.ts` — message references `github.com/danerwilliams/charcoal/issues/6`
-- `src/commands/auth.ts` — description mentions "Graphite"
-- `src/lib/spiffy/user_config_spf.ts` and others — config stored under `~/.graphite/`; consider migrating to `~/.charcoal/`
+- `src/lib/spiffy/user_config_spf.ts` and others — config stored in `~/.graphite_user_config`; consider migrating to `~/.charcoal/`
 - Strings referencing "Graphite" in log/tip messages throughout `src/actions/` and `src/commands/`
 - `src/commands/repo-commands/repo_disable_github.ts` — exposes a toggle that will be irrelevant once GitHub integration is removed

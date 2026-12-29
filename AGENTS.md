@@ -46,7 +46,7 @@ charcoal/
 │   │   ├── lib/
 │   │   │   ├── engine/               # branch/stack state & metadata
 │   │   │   ├── git/                  # low-level git wrappers (30+ files)
-│   │   │   ├── spiffy/               # config persistence (~/.graphite/, .git/)
+│   │   │   ├── spiffy/               # config persistence (~/.graphite_user_config, .git/)
 │   │   │   ├── api/                  # GitHub API helpers
 │   │   │   ├── utils/                # splog, prompts, spawning, etc.
 │   │   │   ├── context.ts            # TContext / TContextLite — app-wide services
@@ -73,7 +73,7 @@ charcoal/
 - **Engine (`TEngine`)** — manages branch hierarchy and metadata; caches state in `.git/`
 - **Git layer** — thin wrappers in `src/lib/git/` for each git operation; no business logic
 - **Actions** — reusable business logic in `src/actions/`; shared across multiple commands
-- **Spiffy** — config persistence framework; user config in `~/.graphite/`, repo config in `.git/`
+- **Spiffy** — config persistence framework; user config in `~/.graphite_user_config`, repo config in `.git/`
 
 ## Code Conventions
 
@@ -107,10 +107,12 @@ Tests use Mocha + Chai + ts-mocha. They run in parallel (8 jobs). Test fixtures 
 
 - **PR workflow** — lint, build, full test suite with coverage (NYC)
 - **Push to main / version tags** — tests across Node 14–current, binary builds (macOS x86, Linux), GitHub release on version tags
-- Binaries are built with `pkg`; macOS ARM must be built and hashed manually for the Homebrew tap
+- Binaries are built with `pkg`; macOS ARM must be built manually
 
 ## Release
 
 1. Tag the commit: `git tag v0.x.y && git push origin v0.x.y`
 2. CI builds macOS (x86) and Linux binaries and publishes a GitHub prerelease automatically
-3. macOS ARM binary must be built locally and its SHA256 updated in the Homebrew tap manually
+3. macOS ARM binary must be built locally (see [CONTRIBUTING.md](./CONTRIBUTING.md))
+
+The Homebrew tap (`danerwilliams/tap`) belongs to the upstream project and does not install this fork.

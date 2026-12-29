@@ -15,7 +15,7 @@ const args = {
     demandOption: false,
     default: false,
     type: 'boolean',
-    alias: ['h', 'hunk'],
+    alias: ['hunk'], // `-h` is the global alias for `--help`
   },
 } as const;
 type argsT = yargs.Arguments<yargs.InferredOptionTypes<typeof args>>;

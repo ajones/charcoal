@@ -766,8 +766,14 @@ export function composeEngine({
     unbranch() {
       const branchName = getCurrentBranchOrThrow();
       const cachedMeta = assertBranchIsValidAndNotTrunkAndGetMeta(branchName);
-      git.switchBranch(cachedMeta.branchRevision, { detach: true });
       const parentBranchName = cachedMeta.parentBranchName;
+      // Otherwise the working tree would also undo the parent's newer commits.
+      if (!isBranchFixed(branchName)) {
+        throw new PreconditionsFailedError(
+          `${branchName} is behind ${parentBranchName}. Run \`gt restack\` first.`
+        );
+      }
+      git.switchBranch(cachedMeta.branchRevision, { detach: true });
       deleteAllBranchData(branchName);
       git.mixedReset(parentBranchName);
       git.switchBranch(parentBranchName);

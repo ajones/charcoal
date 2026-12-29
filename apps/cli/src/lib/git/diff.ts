@@ -63,7 +63,16 @@ export function isDiffEmpty(left: string, right: string): boolean {
 
 export function getDiff(left: string, right: string | undefined): string {
   return runGitCommand({
-    args: ['diff', left, ...(right ? [right] : []), '--no-prefix', '--unified'],
+    args: [
+      'diff',
+      '--no-prefix',
+      '--unified',
+      // Read `left` and `right` only as revisions, not as options or paths.
+      '--end-of-options',
+      left,
+      ...(right ? [right] : []),
+      '--',
+    ],
     onError: 'throw',
     resource: 'getDiff',
   });

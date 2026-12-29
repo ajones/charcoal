@@ -83,11 +83,3 @@ From the cli app directory:
 ```
 yarn build-pkg -t node18-macos -o gt-macos-arm64
 ```
-
-## Getting Hashes for the Homebrew Tap
-
-Download all 3 binaries and then run:
-
-```
-shasum -a 256 /path/to/mybinary
-```
